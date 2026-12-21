@@ -112,6 +112,18 @@ main{min-height:100%;display:flex;flex-direction:column}
 .gal .song{display:flex;flex-direction:column;align-items:center;gap:8px}.song>.hero{width:min(100%,150px)}
 .song .st{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#27c93f;border:4px solid var(--ink)}.song .st svg{width:26px}
 .gal .song.on{background:#ffe14a}.song.on .hero{animation:hop .6s infinite}
+/* télé : gros cadre sur le bouton choisi, marges de sécurité, écrans moins hauts */
+.tv :focus,.tv :focus-visible{outline:8px solid #fff;outline-offset:0;box-shadow:0 0 0 14px var(--ink)!important;position:relative;z-index:4}
+.tv .tile:focus,.tv .tile:focus-visible,.tv .juke:focus,.tv .juke:focus-visible{outline:10px solid #fff;outline-offset:-22px;box-shadow:inset 0 0 0 12px var(--ink)!important}
+.tv .juke:focus,.tv .juke:focus-visible{outline:6px solid #fff;outline-offset:-12px;box-shadow:inset 0 0 0 6px var(--ink)!important}
+.tv .sheet .p:focus,.tv .sheet .p:focus-visible{outline:0;box-shadow:none!important;stroke:#ff00c8;stroke-width:9}
+.tv .bar{padding:18px 34px 8px}.tv .par{display:none}.tv .gal,.tv .sec{padding-left:44px;padding-right:44px}
+.tv .map{grid-auto-rows:minmax(196px,1fr)}.tv .tile{padding-top:10px}.tv .tile .hero{width:150px}.tv .home .rnd,.tv .home .stars{height:50px}
+.tv .wtop{padding-bottom:8px}.tv .wtop svg.hero{width:130px}.tv .pad{flex-basis:74px}.tv .lv{padding:10px}
+.tv .ask .hero{width:100px}.tv .stage{gap:16px;padding:6px 16px 20px}.tv .show{font-size:52px}.tv .opt{font-size:64px;min-height:112px;min-width:130px}.tv .opt svg{width:80px}
+.tv .opt.small{font-size:44px;min-height:78px;min-width:84px}.tv .opt.word{font-size:42px;min-height:80px}.tv .opt.grp{font-size:32px}.tv .opt.cur{font-size:40px;line-height:1.6}.tv .opt.clap{font-size:30px}
+.tv .pairs>div{gap:16px}.tv .bask{min-height:120px}.tv .trace{width:52vh;min-width:0}.tv .maze{width:48vh;min-width:0}.tv .arrows{display:none}
+.tv .cp{gap:8px;padding-bottom:12px}.tv .sc{width:86vh}.tv .ly{font-size:30px;min-height:2.6em}.tv .film{display:none}.tv .sheet{width:74vh;min-width:0}.tv .win{padding:14px}
 /* comptines */
 .duo{display:grid;grid-template-columns:1fr 1fr}.duo .juke+.juke{background:#ffd21f}
 @media(max-width:620px){.duo .juke{gap:8px;padding:8px}.duo svg{width:30px;height:30px}.duo .juke{font-size:22px}}
@@ -276,6 +288,7 @@ const scene=`<rect class="p" x="-60" y="-60" width="320" height="300" fill="#bde
 const COL=[...Object.keys(H).map(k=>({n:H[k].n,s:H[k].s})),...[0,3,9,13,16].map(i=>({n:MN[i],s:monster(i)}))];
 const colSvg=s=>`<svg viewBox="-60 -60 320 300" class="line">${scene}${s}</svg>`;
 const pxSvg=(p,num)=>`<svg viewBox="0 0 320 320">${p.m.map((r,y)=>[...r].map((c,x)=>`<g><rect class="p px" data-n="${c}" x="${x*40}" y="${y*40}" width="40" height="40" fill="${num?'#fff':p.c[c-1]}" style="stroke-width:${num?1.5:0}"/>${num?`<text x="${x*40+20}" y="${y*40+27}" text-anchor="middle" font-size="20" font-weight="700" fill="#1b1240" pointer-events="none">${c}</text>`:''}</g>`).join('')).join('')}</svg>`;
+const APP=/ZigomondoTV/.test(navigator.userAgent);
 /* ---------- mémoire, son ---------- */
 let S={done:{},col:{},mute:false,mus:true};
 try{const o=JSON.parse(localStorage.getItem('zigomondo')||'{}');S={...S,...o,done:o.done||{},col:o.col||{}}}catch(e){}
@@ -450,7 +463,7 @@ function comptine(i){
  const play=()=>{on=true;face();if(au){au.muted=S.mute;if(au.ended||au.currentTime===0)show(0);au.play().catch(e=>{if(dead||e.name==='AbortError')return;if(!rec){au=null;on=true;face();voiceStep();return}stop();inf('Ce fichier ne peut pas être lu ici. Essaie un MP3.')})}else{if(k===V.length-1)show(0);voiceStep()}};
  const jump=j=>{if(cal)return;show(j);if(au){try{if(au.duration)au.currentTime=cues()[k]}catch(e){}}else if(on){clearTimeout(tm);voiceStep()}};
  const setAu=src=>{if(au)au.pause();au=new Audio(src);au.preload='auto';au.ontimeupdate=()=>{if(!on||cal||!au.duration)return;const c=cues();let j=0;c.forEach((t,a)=>{if(au.currentTime>=t-.05)j=a});if(j!==k)show(j)};au.onended=()=>{if(cal)fin();else end();au.currentTime=0}};
- const load=r=>{rec=r;if(url)URL.revokeObjectURL(url);url=null;$('#calb').hidden=$('#rm').hidden=!r;if(r){url=URL.createObjectURL(new Blob([r.buf],{type:r.type}));setAu(url)}else if(AUDIO[i])setAu(AUDIO[i]);else{if(au)au.pause();au=null}};
+ const load=r=>{rec=r;if(url)URL.revokeObjectURL(url);url=null;$('#calb').hidden=$('#rm').hidden=!r;if(r){url=URL.createObjectURL(new Blob([r.buf],{type:r.type}));setAu(url)}else if(AUDIO[i]){setAu(AUDIO[i]);if(APP)fetch(AUDIO[i]).then(x=>x.blob()).then(b=>{if(dead||rec||on)return;url=URL.createObjectURL(b);setAu(url)}).catch(()=>{})}else{if(au)au.pause();au=null}};
  const fin=()=>{if(!cal)return;const ok=cal.length===V.length;if(ok){rec.cues=cal;idb('readwrite',s=>s.put(rec,i)).catch(()=>{})}cal=null;$('#calb').textContent='Caler les images';inf(ok?'C’est calé ! Les images suivent ta chanson.':'La chanson est finie avant la dernière image. Recommence si tu veux.');if(!ok)stop()};
  show(0);face();load(null);idb('readonly',s=>s.get(i)).then(r=>{if(r&&!dead&&!on)load(r)}).catch(()=>{});
  $('#pl').onclick=()=>{if(cal){fin();return}on?stop():play()};
@@ -536,13 +549,18 @@ const T={
   const dr=()=>{const c=pts[Math.min(p,pts.length-1)],n=pts[Math.min(p+2,pts.length-1)];ball.setAttribute('cx',c[0]);ball.setAttribute('cy',c[1]);arr.setAttribute('transform',`translate(${c[0]} ${c[1]}) rotate(${Math.atan2(n[1]-c[1],n[0]-c[0])*180/Math.PI})`);lines.forEach((l,k)=>{const a=pts.slice(0,p).filter(q=>q[2]===k);l.setAttribute('points',a.map(q=>q[0]+','+q[1]).join(' '))})};dr();
   const at=(X,Y)=>{let m=0;while(p<pts.length&&Math.hypot(pts[p][0]-X,pts[p][1]-Y)<17&&m<14){const nw=p&&pts[p][2]!==pts[p-1][2];if(nw&&m)break;p++;m++}};
   const mv=e=>{if(!down||p>=pts.length)return;const r=s.getBoundingClientRect(),c=[(e.clientX-r.left)*200/r.width,(e.clientY-r.top)*200/r.height],a=last||c,k=Math.ceil(Math.hypot(c[0]-a[0],c[1]-a[1])/5)||1;for(let j=1;j<=k;j++)at(a[0]+(c[0]-a[0])*j/k,a[1]+(c[1]-a[1])*j/k);last=c;dr();if(p>=pts.length){ball.remove();arr.remove();win()}};
-  s.onpointerdown=e=>{down=true;last=null;try{s.setPointerCapture(e.pointerId)}catch(_){}mv(e)};s.onpointermove=mv;s.onpointerup=s.onpointercancel=()=>{down=false};
+  /* aux flèches : on avance si la flèche va dans le sens du trait */
+ key=e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!k)return;e.preventDefault();if(p>=pts.length)return;let m=0;
+  while(p<pts.length&&m<7){const c=pts[Math.max(0,p-1)],n=pts[Math.min(p+2,pts.length-1)];if(!p||c[2]!==pts[p][2]){if(m)break;p++;m++;continue}
+   const x=n[0]-c[0],y=n[1]-c[1],h=Math.hypot(x,y)||1;if(n[2]===c[2]&&(x*k[0]+y*k[1])/h<.36)break;p++;m++}
+  if(!m){if(!e.repeat)beep(200);return}dr();if(p>=pts.length){key=null;ball.remove();arr.remove();win()}};
+ s.onpointerdown=e=>{down=true;last=null;try{s.setPointerCapture(e.pointerId)}catch(_){}mv(e)};s.onpointermove=mv;s.onpointerup=s.onpointercancel=()=>{down=false};
  },
  mz(x,st,win,err,sv,w){
   const h=x.m.length,c=x.m[0].length;let X=0,Y=0,fin=false;
   st.innerHTML=`<div class="maze" id="mz" style="grid-template-columns:repeat(${c},1fr)">${x.m.map((r,y)=>[...r].map((v,a)=>`<button data-x="${a}" data-y="${y}" tabindex="-1" class="${v==='#'?'wall':''}" aria-label="${v==='#'?'mur':v==='G'?'étoile':'chemin'}">${v==='G'?'⭐':''}</button>`).join('')).join('')}</div><div class="arrows">${[['left','Gauche',-1,0],['up','Haut',0,-1],['down','Bas',0,1],['right','Droite',1,0]].map(a=>btn(a[0],a[1],`data-m="${a[2]},${a[3]}"`)).join('')}</div>`;
   const cell=(a,b)=>$(`[data-x="${a}"][data-y="${b}"]`,st),dr=()=>{$('#mz svg')?.remove();const e=cell(X,Y);e.classList.add('seen');e.innerHTML=svg(H[w.k].s)};dr();
-  const step=(a,b,q)=>{if(fin)return;const v=x.m[Y+b]?.[X+a];if(!v||v==='#'){if(!q)beep(180);return}X+=a;Y+=b;beep(420);dr();if(v==='G'){fin=true;win()}};
+  const step=(a,b,q)=>{if(fin)return;const v=x.m[Y+b]?.[X+a];if(!v||v==='#'){if(!q)beep(180);return}X+=a;Y+=b;beep(420);dr();if(v==='G'){fin=true;key=null;win()}};
   $$('[data-m]',st).forEach(b=>b.onclick=()=>step(...b.dataset.m.split(',').map(Number)));
   const to=e=>{const t=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#mz button');if(!t)return;const a=t.dataset.x-X,b=t.dataset.y-Y;if(Math.abs(a)+Math.abs(b)===1)step(a,b,1)};
   let dn=false;const m=$('#mz');m.onpointerdown=e=>{dn=true;try{e.target.releasePointerCapture(e.pointerId)}catch(_){}to(e)};m.onpointermove=e=>{if(dn)to(e)};m.onpointerup=m.onpointercancel=()=>{dn=false};
@@ -579,12 +597,39 @@ function album(){
 function juke(){
  paint('#ff8a7a',`<div class="bar">${btn('home','Accueil','data-go="accueil"')}<h1 style="font-size:clamp(28px,6vw,48px)">Musiques</h1><span class="sp"></span>${sonBtn()}</div><div class="gal">${MU.map((m,i)=>`<button class="song" data-k="${i}">${hero(m.h)}<span>${m.n}</span><span class="st"></span></button>`).join('')}</div>`);showMus();
 }
+/* ---------- télécommande : les flèches passent d'un bouton à l'autre ---------- */
+let tv=false;const root=document.documentElement;
+const layer=()=>$('.full')||$('.win')||app;
+const main0=()=>{const l=layer();return l!==app?$('.go',l):$('.pad.next')||$('.wtop .go')||$('#pl')||$('.opt:not(.no):not(.used):not(.off)')||$('.pal .sel')||$('.gal button')||$('.tile')||$('button')};
+const foc=e=>{if(!e)return;try{e.focus({preventScroll:true})}catch(x){}e.scrollIntoView({block:'center',inline:'nearest'})};
+function tvOn(){if(tv)return;tv=true;root.classList.add('tv');tvPrep()}
+function tvPrep(){if(!tv)return;$$('.sheet .p').forEach(e=>{if(e.getAttribute('fill')!=='none')e.setAttribute('tabindex','0')});setTimeout(()=>{if(!layer().contains(document.activeElement)||document.activeElement===app)foc(main0())},60)}
+function move(dx,dy){
+ const l=layer(),c=document.activeElement;if(!l.contains(c)||c===l){foc(main0());return}
+ const A=c.getBoundingClientRect(),ax=A.x+A.width/2,ay=A.y+A.height/2;let best=null,bd=1e9;
+ $$('button,[tabindex="0"]',l).forEach(e=>{if(e===c||e.tabIndex<0||e.disabled||e.matches('.no,.used,.off'))return;const B=e.getBoundingClientRect();if(!B.width||!B.height||getComputedStyle(e).visibility==='hidden')return;
+  const x=B.x+B.width/2-ax,y=B.y+B.height/2-ay,f=x*dx+y*dy;if(f<4)return;
+  /* écart sur le côté : nul si les deux boutons sont face à face */
+  const s=dx?Math.max(0,Math.max(A.top,B.top)-Math.min(A.bottom,B.bottom)):Math.max(0,Math.max(A.left,B.left)-Math.min(A.right,B.right)),off=dx?Math.abs(y):Math.abs(x);
+  if(e.matches('.p')&&c.matches('.p')?off>f*2:0)return;const d=f+s*4+off*.35;if(d<bd){bd=d;best=e}});
+ if(best){foc(best);beep(700)}}
+/* bouton Retour : renvoie false seulement sur l'accueil (l'app peut alors se fermer) */
+window.tvBack=()=>{const f=$('.full .go');if(f){f.click();return true}const b=$('.bar [data-go]');if(!b||$('.home,.map'))return false;b.click();return true};
+addEventListener('keydown',e=>{
+ const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(k)tvOn();else if(e.key==='Escape'){if(window.tvBack())e.preventDefault();return}
+ if(e.defaultPrevented)return;
+ if(k){e.preventDefault();if(!key)move(...k);return}
+ if(e.key==='Enter'){const a=document.activeElement;if(!a||a===document.body||!app.contains(a)){if(tv){e.preventDefault();foc(main0())}return}
+  if(a.matches('.sheet .p')){e.preventDefault();for(const t of['pointerdown','pointerup'])a.dispatchEvent(new PointerEvent(t,{bubbles:true}));a.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
+if(APP||/\bAFT/.test(navigator.userAgent))tvOn();
+new MutationObserver(()=>{if(tv&&!key&&!app.contains(document.activeElement))tvPrep()}).observe(app,{childList:true});
 function route(){
  key=null;if(bye){bye();bye=null}setTimeout(setVol,0);if(/^#comptine/.test(location.hash)&&mo)stopMus();hush();
  const [v,a,b]=location.hash.slice(1).split('-'),i=a-1,j=b-1;
  if(v==='monde'&&W[i])world(i);else if(v==='jeu'&&W[i]&&W[i].x[j])game(i,j);else if(v==='coloriages')gallery();else if(v==='dessin'&&COL[i])studio(i);else if(v==='magique'&&PX[i])studio(i,1);else if(v==='album')album();else if(v==='musiques')juke();else if(v==='comptines')comptines();else if(v==='comptine'&&CPT[i])comptine(i);else home();
 }
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',()=>{route();tvPrep()});route();tvPrep();
 }
 </script>
 </body>
