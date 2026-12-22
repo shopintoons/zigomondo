@@ -520,12 +520,48 @@ const idb=(mode,f)=>new Promise((ok,ko)=>{const o=indexedDB.open('zigomondo-audi
 let bye=null;
 /* ---------- histoires : chaque page = [texte, dessin animé] ---------- */
 const SK='#e8b48a',BEARD=P('M-15-64C-14-48 14-48 15-64C8-57-8-57-15-64Z','#1b1240');
+/* ---------- personnages en 3D (volumes, ombres, reflets), sans contour ---------- */
+const shade=(c,f)=>{const n=parseInt(c.slice(1),16),t=f<0?0:255,p=Math.abs(f),m=v=>Math.round((t-v)*p+v);return '#'+(1<<24|m(n>>16)<<16|m(n>>8&255)<<8|m(n&255)).toString(16).slice(1)};
+const GR=new Set(),g3=c=>{GR.add(c);return `url(#z${c.slice(1)})`};
+const ST={papa:{h:'#2a1e3a',sk:SK,hs:'cap',beard:1},maman:{h:'#3b2416',sk:SK,hs:'long',dress:1},amir:{h:'#3b2416',sk:SK,hs:'quiff',kid:1},ilyas:{h:'#2a1e3a',sk:SK,hs:'cap',kid:1},nassim:{h:'#5a3418',sk:SK,hs:'curl',kid:1},
+ bucheron:{h:'#8c4a1e',sk:'#ffd2a8',hs:'cap',beard:1},mamie:{h:'#d8d8e8',sk:'#ffd2a8',hs:'bun',dress:1},long:{h:'#3b2416',sk:'#ffd2a8',hs:'long',dress:1},hood:{h:'#e8283c',sk:'#ffd2a8',hs:'hood',kid:1,dress:1},gold:{h:'#ffcf3a',sk:'#ffd2a8',hs:'long',kid:1,dress:1}};
+function face3(st,hy,r,mood){
+ const o=ST[st],sk=g3(o.sk),hc=g3(o.h),k=(a,b)=>`${a.toFixed(1)} ${(hy+b).toFixed(1)}`;let s='';
+ if(o.hs==='long')s+=`<path fill="${hc}" d="M${k(-r*1.12,0)}C${k(-r*1.3,-r*1.5)} ${k(r*1.3,-r*1.5)} ${k(r*1.12,0)}L${k(r*1.05,r*1.45)}Q${k(0,r*1.7)} ${k(-r*1.05,r*1.45)}Z"/>`;
+ if(o.hs==='hood')s+=`<path fill="${hc}" d="M${k(-r*1.35,r*.2)}C${k(-r*1.5,-r*1.7)} ${k(r*1.5,-r*1.7)} ${k(r*1.35,r*.2)}L${k(r*1.2,r*1.3)}H${k(-r*1.2,r*1.3).replace(/ .*/,'')}Z"/>`;
+ if(o.hs==='bun')s+=`<circle cx="0" cy="${hy-r*1.05}" r="${r*.45}" fill="${hc}"/>`;
+ s+=`<circle cx="${-r*.98}" cy="${hy+2}" r="${r*.22}" fill="${sk}"/><circle cx="${r*.98}" cy="${hy+2}" r="${r*.22}" fill="${sk}"/><circle cx="0" cy="${hy}" r="${r}" fill="${sk}"/>`;
+ const cap=`M${k(-r*1.02,r*.05)}C${k(-r*1.12,-r*1.4)} ${k(r*1.12,-r*1.4)} ${k(r*1.02,r*.05)}C${k(r*.7,-r*.5)} ${k(-r*.7,-r*.5)} ${k(-r*1.02,r*.05)}Z`;
+ if(o.hs==='cap'||o.hs==='bun')s+=`<path fill="${hc}" d="${cap}"/>`;
+ if(o.hs==='quiff')s+=`<path fill="${hc}" d="${cap}"/><path fill="${hc}" d="M${k(-r*.75,-r*.5)}L${k(-r*.45,-r*1.2)}L${k(-r*.15,-r*.8)}L${k(r*.15,-r*1.3)}L${k(r*.4,-r*.8)}L${k(r*.75,-r*1.05)}L${k(r*.85,-r*.45)}Z"/>`;
+ if(o.hs==='curl')s+=`<path fill="${hc}" d="${cap}"/><circle cx="${r*.15}" cy="${hy-r*1.05}" r="${r*.25}" fill="${hc}"/>`;
+ if(o.hs==='long')s+=`<path fill="${hc}" d="M${k(-r*1.02,r*.1)}C${k(-r*1.15,-r*1.4)} ${k(r*1.15,-r*1.4)} ${k(r*1.02,r*.1)}C${k(r*.5,-r*.55)} ${k(-r*.1,-r*.45)} ${k(-r*1.02,r*.1)}Z"/>`;
+ if(o.hs==='hood')s+=`<path fill="${hc}" d="M${k(-r*1.08,r*.2)}C${k(-r*1.2,-r*1.45)} ${k(r*1.2,-r*1.45)} ${k(r*1.08,r*.2)}C${k(r*.8,-r*.6)} ${k(-r*.8,-r*.6)} ${k(-r*1.08,r*.2)}Z"/>`;
+ if(o.beard)s+=`<path fill="${hc}" d="M${k(-r*.95,r*.05)}C${k(-r*.95,r*1.3)} ${k(r*.95,r*1.3)} ${k(r*.95,r*.05)}C${k(r*.55,r*.8)} ${k(-r*.55,r*.8)} ${k(-r*.95,r*.05)}Z"/>`;
+ const ex=r*.36,ey=hy+r*.02;
+ if(mood==='sleep')s+=`<path d="M${k(-ex-r*.17,r*.02)}Q${k(-ex,r*.18)} ${k(-ex+r*.17,r*.02)}M${k(ex-r*.17,r*.02)}Q${k(ex,r*.18)} ${k(ex+r*.17,r*.02)}" fill="none" stroke="#3a2030" stroke-width="${r*.09}" stroke-linecap="round"/>`;
+ else for(const x of[-ex,ex])s+=`<ellipse cx="${x}" cy="${ey}" rx="${r*.17}" ry="${r*.21}" fill="#fff"/><circle cx="${x}" cy="${ey+r*.03}" r="${r*.12}" fill="#2a1a2e"/><circle cx="${x+r*.05}" cy="${ey-r*.03}" r="${r*.045}" fill="#fff"/>`;
+ if(o.beard)s+=`<path d="M${k(-ex-r*.18,-r*.3)}Q${k(-ex,-r*.4)} ${k(-ex+r*.18,-r*.3)}M${k(ex-r*.18,-r*.3)}Q${k(ex,-r*.4)} ${k(ex+r*.18,-r*.3)}" fill="none" stroke="${o.h}" stroke-width="${r*.1}" stroke-linecap="round"/>`;
+ s+=`<ellipse cx="${-r*.58}" cy="${hy+r*.34}" rx="${r*.17}" ry="${r*.1}" fill="#ff6f86" opacity=".45"/><ellipse cx="${r*.58}" cy="${hy+r*.34}" rx="${r*.17}" ry="${r*.1}" fill="#ff6f86" opacity=".45"/>`;
+ s+=mood==='sleep'?`<ellipse cx="0" cy="${hy+r*.46}" rx="${r*.09}" ry="${r*.07}" fill="#9a2a3a"/>`:`<path fill="${o.beard?'#ff9aa8':'#9a2a3a'}" d="M${k(-r*.24,r*.36)}Q${k(0,r*.66)} ${k(r*.24,r*.36)}Q${k(0,r*.46)} ${k(-r*.24,r*.36)}Z"/>`;
+ s+=`<ellipse cx="${-r*.35}" cy="${hy-r*.55}" rx="${r*.28}" ry="${r*.14}" fill="#fff" opacity=".28" transform="rotate(-25 ${-r*.35} ${hy-r*.55})"/>`;
+ return s}
+function man3(c,st){
+ const o=ST[st],kid=o.kid,r=kid?23:20,hy=kid?-58:-66,top=kid?-40:-48,cl=g3(c),sk=g3(o.sk),pt=g3(o.dress?shade(c,-.15):'#3b4a8a'),sh=g3('#2a2340');
+ const ay=top+3,al=kid?20:24,arm=sx=>`<g transform="translate(${sx*(kid?12:15)} ${ay}) rotate(${-sx*24})"><rect x="-5" y="0" width="10" height="${al}" rx="5" fill="${cl}"/><circle cx="0" cy="${al}" r="5.5" fill="${sk}"/></g>`;
+ return `<ellipse cx="0" cy="1" rx="${kid?20:24}" ry="4" fill="#000" opacity=".16"/>`+
+  `<rect x="-10.5" y="-15" width="9" height="13" rx="4" fill="${pt}"/><rect x="1.5" y="-15" width="9" height="13" rx="4" fill="${pt}"/><ellipse cx="-6.5" cy="-2" rx="8" ry="4.5" fill="${sh}"/><ellipse cx="6.5" cy="-2" rx="8" ry="4.5" fill="${sh}"/>`+
+  (o.dress?`<path fill="${cl}" d="M${kid?-12:-14} ${top}Q0 ${top-6} ${kid?12:14} ${top}L${kid?20:24} -9Q0 -3 ${kid?-20:-24} -9Z"/>`:`<path fill="${cl}" d="M${kid?-13:-15} ${top}Q0 ${top-6} ${kid?13:15} ${top}L${kid?15:18} -12Q0 -7 ${kid?-15:-18} -12Z"/>`)+arm(-1)+arm(1)+
+  `<path fill="#fff" opacity=".22" d="M${kid?-9:-11} ${top+3}Q-4 ${top+1} -2 ${top+8}Q-6 ${top+18} ${kid?-11:-13} ${top+22}Z"/>`+
+  face3(st,hy,r)}
+const head3=(st,x,y,s=1,mood)=>`<g transform="translate(${x} ${y}) scale(${s})">${face3(st,0,20,mood)}</g>`;
+const defs3=()=>`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[...GR].map(c=>`<radialGradient id="z${c.slice(1)}" cx=".38" cy=".3" r=".85" fx=".3" fy=".22"><stop offset="0" stop-color="${shade(c,.45)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.32)}"/></radialGradient>`).join('')}</defs></svg>`;
 const TG=(n,f=15)=>`<text x="0" y="${f+4}" text-anchor="middle" font-size="${f}" font-weight="700" fill="#1b1240" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Andika,sans-serif">${n}</text>`;
-const PAPA=(x,a='a-sway')=>G(x,170,1,a,man('#2f6bff',hair('#1b1240')+BEARD,SK)+TG('Papa')),
- MAMAN=(x,a='a-sway')=>G(x,170,.96,a,man('#ff6fb1',long('#3b2416'),SK)+TG('Maman')),
- AMIR=(x,a='a-hop')=>G(x,174,.72,a,man('#ff8a1f',hair('#3b2416'),SK)+TG('Amir',20)),
- ILYAS=(x,a='a-hop d1')=>G(x,174,.7,a,man('#27c93f',hair('#1b1240'),SK)+TG('Ilyas',20)),
- NASSIM=(x,a='a-hop d2')=>G(x,176,.6,a,man('#ffd21f',hair('#3b2416'),SK)+TG('Nassim',24)),
+const PAPA=(x,a='a-sway')=>G(x,170,1,a,man3('#2f6bff','papa')+TG('Papa')),
+ MAMAN=(x,a='a-sway')=>G(x,170,.96,a,man3('#ff6fb1','maman')+TG('Maman')),
+ AMIR=(x,a='a-hop')=>G(x,174,.72,a,man3('#ff8a1f','amir')+TG('Amir',20)),
+ ILYAS=(x,a='a-hop d1')=>G(x,174,.7,a,man3('#27c93f','ilyas')+TG('Ilyas',20)),
+ NASSIM=(x,a='a-hop d2')=>G(x,176,.6,a,man3('#ffd21f','nassim')+TG('Nassim',24)),
  KIDS3=(x=110,a)=>AMIR(x,a)+ILYAS(x+50,a&&a+' d1')+NASSIM(x+96,a&&a+' d2');
 const EM=(x,y,s,a,e)=>G(x,y,s,a,`<text text-anchor="middle" font-size="40">${e}</text>`);
 const house=(x,c='#ffd9a0',r='#ff5a4d')=>G(x,150,1,'',R(-40,-50,80,50,c)+P('M-48-50L0-86L48-50Z',r)+R(-10,-30,20,30,'#8c4a1e')+R(16,-42,16,14,'#a9e6ff')),
@@ -539,7 +575,7 @@ const house=(x,c='#ffd9a0',r='#ff5a4d')=>G(x,150,1,'',R(-40,-50,80,50,c)+P('M-48
  bedroom=(n=0)=>(n?night('#3a2a7e'):'')+room(n?'#4b3f9e':'#cbb8ff',n?'#2a2066':'#8a6bd8')+R(230,30,60,50,n?'#1d1a5c':'#a9e6ff',4)+(n?G(260,54,.5,'a-float',moonS):'')+bed(130),
  bath=room('#c8f4ff','#7fc4e0')+P('M70 120H250V150C250 176 70 176 70 150Z','#fff')+[100,140,180,220].map((x,i)=>E(x,118,14,9,'#fff')).join(''),
  rain=[30,90,150,210,270].map((x,i)=>G(x,30,1,'a-fall d'+i%3,L('M0 0L-4 14'))).join('');
-const girl=(c,h)=>h===hood?P('M-25-54C-32-102 32-102 25-54L30-36H-30Z','#ff3b4e')+man(c,P('M-18-70C-20-94 20-94 18-70C10-82-10-82-18-70Z','#ff3b4e')):man(c,h),hood='hood',gold=long('#ffd21f'),
+const girl=(c,h)=>man3(c,h),hood='hood',gold='gold',
  strawH=G(-2,0,1,'',P('M-44 0L0-46L44 0Z','#ffd166')+R(-30,0,60,40,'#ffe08a')+R(-8,14,16,26,'#c9824a')),
  woodH=G(0,0,1,'',P('M-46 0L0-44L46 0Z','#8c4a1e')+R(-34,0,68,42,'#c9824a')+L('M-34 14H34M-34 28H34')+R(-8,16,16,26,'#5a3416')),
  brickH=G(0,0,1,'',P('M-48 0L0-46L48 0Z','#7d1430')+R(-36,0,72,44,'#ff5a4d')+L('M-36 11H36M-36 22H36M-36 33H36M-18 0V11M14 11V22M-6 22V33M20 33V44')+R(-8,18,16,26,'#8c4a1e'));
@@ -554,13 +590,13 @@ const HIS=[
  ['Au parc, Nassim tient un beau ballon rouge. Il est très fier.',day()+tree(40)+NASSIM(160)+L('M166 140L178 70')+EM(180,74,1.2,'a-float','🎈')],
  ['Mais pfiou ! Le vent souffle, et le ballon s’échappe de sa main.',day()+tree(40,1)+NASSIM(140,'a-sway')+EM(230,70,1.1,'a-drift','🎈')+G(90,60,1,'a-run',L('M0 0H40M10 12H50'))],
  ['Le ballon s’accroche tout en haut d’un arbre. Nassim a envie de pleurer.',day()+tree(220)+EM(232,96,1,'a-sway','🎈')+NASSIM(110,'a-sway')+EM(110,110,.5,'a-fall','💧')],
- ['Amir porte Ilyas sur ses épaules. Ilyas tend le bras… et attrape la ficelle !',day()+tree(240)+EM(250,96,1,'a-sway','🎈')+G(190,174,.72,'a-sway',man('#ff8a1f',hair('#3b2416'),SK)+TG('Amir',20))+G(190,110,.7,'a-hop',man('#27c93f',hair('#1b1240'),SK)+TG('Ilyas',20))+NASSIM(80)],
+ ['Amir porte Ilyas sur ses épaules. Ilyas tend le bras… et attrape la ficelle !',day()+tree(240)+EM(250,96,1,'a-sway','🎈')+G(190,174,.72,'a-sway',man3('#ff8a1f','amir')+TG('Amir',20))+G(190,110,.7,'a-hop',man3('#27c93f','ilyas')+TG('Ilyas',20))+NASSIM(80)],
  ['Nassim rit très fort. « Merci mes grands frères ! » Le ballon rouge danse au-dessus d’eux.',day()+KIDS3(110)+L('M200 140L204 70')+EM(206,74,1.2,'a-float','🎈')+EM(60,60,.6,'a-tw','💖')]]},
 {n:'La cabane du salon',c:'#c3a6ff',v:[
  ['Il pleut dehors. Ilyas a une idée : « Et si on construisait une cabane ? »',room('#cfe6ff')+R(220,30,70,56,'#8fb5d8',4)+G(255,36,1,'',rain)+ILYAS(120,'a-hop')+EM(160,70,.8,'a-tw','💡')],
  ['Les frères prennent des coussins, des couvertures et des chaises.',room('#cfe6ff')+KIDS3(70,'a-run')+EM(250,150,1,'a-hop','🛋️')+R(200,90,60,20,'#ff9ac0',6)],
- ['Et voilà la cabane ! Il fait un peu sombre dedans… Nassim allume une lampe de poche.',room('#3b3570','#2a2066')+P('M60 180L160 60L260 180Z','#ff8fb8')+P('M130 180L160 120L190 180Z','#2a2066')+G(160,170,.55,'',man('#ffd21f',hair('#3b2416'),SK))+G(182,126,1,'a-tw',P('M0 0L40-20V20Z','#fff3a0'))],
- ['Papa frappe : « Toc toc ! Est-ce que je peux entrer ? » « Seulement si tu dis le mot magique ! »',room('#cfe6ff')+P('M40 180L140 60L240 180Z','#ff8fb8')+G(140,140,.8,'a-peek',E(0,-14,20,20,SK)+dot(-7,-16)+dot(7,-16))+PAPA(280,'a-bow')],
+ ['Et voilà la cabane ! Il fait un peu sombre dedans… Nassim allume une lampe de poche.',room('#3b3570','#2a2066')+P('M60 180L160 60L260 180Z','#ff8fb8')+P('M130 180L160 120L190 180Z','#2a2066')+G(160,170,.55,'',man3('#ffd21f','nassim'))+G(182,126,1,'a-tw',P('M0 0L40-20V20Z','#fff3a0'))],
+ ['Papa frappe : « Toc toc ! Est-ce que je peux entrer ? » « Seulement si tu dis le mot magique ! »',room('#cfe6ff')+P('M40 180L140 60L240 180Z','#ff8fb8')+G(140,140,.8,'a-peek',head3('papa',0,-14,.95))+PAPA(280,'a-bow')],
  ['« S’il vous plaît ! » dit Papa. Toute la famille se serre dans la cabane, pour lire une histoire.',room('#cfe6ff')+P('M20 184L160 40L300 184Z','#ff8fb8')+PAPA(60)+MAMAN(262)+KIDS3(112)+EM(160,80,.9,'a-float','📖')]]},
 {n:'Le pique-nique des fourmis',c:'#9be37a',v:[
  ['C’est dimanche. Toute la famille part pique-niquer dans l’herbe.',day()+tree(270)+PAPA(70)+MAMAN(120)+KIDS3(160)],
@@ -576,10 +612,10 @@ const HIS=[
  ['Le matin, Ilyas trouve la pièce. « Elle est passée ! » Il montre son beau sourire avec un trou.',bedroom(0)+ILYAS(160,'a-hop')+EM(220,90,.8,'a-float','⭐')+EM(120,80,.7,'a-tw','😁')]]},
 {n:'Amir et le vélo',c:'#7fd1ff',v:[
  ['Amir a un vélo tout neuf, mais il ne sait pas encore pédaler sans les petites roues.',day()+AMIR(110)+EM(200,180,1.4,'','🚲')],
- ['Papa tient le vélo derrière. « Pédale, Amir, pédale ! Je te tiens ! »',day()+G(160,178,1.5,'a-run',`<text text-anchor="middle" font-size="40">🚲</text>`+G(0,-30,.5,'',man('#ff8a1f',hair('#3b2416'),SK)))+PAPA(100,'a-run')],
- ['Amir pédale de plus en plus vite. Il ne sait pas que Papa l’a lâché !',day()+G(220,178,1.5,'a-run',`<text text-anchor="middle" font-size="40">🚲</text>`+G(0,-30,.5,'',man('#ff8a1f',hair('#3b2416'),SK)))+PAPA(70,'a-hop')+G(120,60,1,'a-run',L('M0 0H30M8 10H40'))],
+ ['Papa tient le vélo derrière. « Pédale, Amir, pédale ! Je te tiens ! »',day()+G(160,178,1.5,'a-run',`<text text-anchor="middle" font-size="40">🚲</text>`+G(0,-30,.5,'',man3('#ff8a1f','amir')))+PAPA(100,'a-run')],
+ ['Amir pédale de plus en plus vite. Il ne sait pas que Papa l’a lâché !',day()+G(220,178,1.5,'a-run',`<text text-anchor="middle" font-size="40">🚲</text>`+G(0,-30,.5,'',man3('#ff8a1f','amir')))+PAPA(70,'a-hop')+G(120,60,1,'a-run',L('M0 0H30M8 10H40'))],
  ['Boum ! Amir tombe dans l’herbe. Il a un petit bobo, mais il se relève.',day()+AMIR(150,'a-sway')+EM(230,184,1.2,'','🚲')+EM(140,90,.6,'a-tw','⭐')],
- ['Il réessaie, encore et encore. Et cette fois, il roule tout seul ! Ilyas et Nassim applaudissent.',day()+G(200,176,1.5,'a-run',`<text text-anchor="middle" font-size="40">🚲</text>`+G(0,-30,.5,'',man('#ff8a1f',hair('#3b2416'),SK)))+ILYAS(60,'a-hop')+NASSIM(100,'a-hop')+EM(80,60,.6,'a-tw','👏')]]},
+ ['Il réessaie, encore et encore. Et cette fois, il roule tout seul ! Ilyas et Nassim applaudissent.',day()+G(200,176,1.5,'a-run',`<text text-anchor="middle" font-size="40">🚲</text>`+G(0,-30,.5,'',man3('#ff8a1f','amir')))+ILYAS(60,'a-hop')+NASSIM(100,'a-hop')+EM(80,60,.6,'a-tw','👏')]]},
 {n:'Une journée à la plage',c:'#ffd166',v:[
  ['Aujourd’hui, la famille va à la plage. Le soleil brille très fort.',beach+PAPA(80)+MAMAN(130)+KIDS3(170)],
  ['Les trois frères construisent un grand château de sable, avec des tours et un pont.',beach+P('M120 180V150H140V140H150V150H170V130H180V120H190V130H200V150H220V180Z','#f0c070')+AMIR(80,'a-poke')+ILYAS(250,'a-poke')+NASSIM(290)],
@@ -587,11 +623,11 @@ const HIS=[
  ['« Pas grave, dit Nassim. On en fait un autre, plus loin de la mer ! »',beach+NASSIM(150,'a-hop')+EM(220,174,.9,'a-hop','⛱️')],
  ['Le soir, ils mangent une glace en regardant le soleil se coucher. Quelle belle journée !',`<rect width="320" height="200" fill="#ffb38a"/>`+E(160,112,34,34,'#ff5a4d')+P('M-6 110H326V150H-6Z','#7d6bd8')+P('M-6 140C80 128 220 150 326 136V206H-6Z','#f0c890')+KIDS3(80)+PAPA(220)+MAMAN(268)+EM(110,110,.6,'a-hop','🍦')]]},
 {n:'Le monstre sous le lit',c:'#8f7bff',v:[
- ['La nuit, Nassim entend un bruit sous son lit. Gratte, gratte, gratte…',bedroom(1)+G(90,132,.55,'a-sway',E(0,-14,20,20,SK)+dot(-7,-16)+dot(7,-16)+L('M-5-6Q0-2 5-6'))+G(180,176,1,'a-tw',`<text font-size="14" fill="#fff">gratte…</text>`)],
+ ['La nuit, Nassim entend un bruit sous son lit. Gratte, gratte, gratte…',bedroom(1)+G(90,132,.55,'a-sway',head3('nassim',0,-14,.95))+G(180,176,1,'a-tw',`<text font-size="14" fill="#fff">gratte…</text>`)],
  ['« Il y a un monstre ! » Il court réveiller Amir et Ilyas.',bedroom(1)+NASSIM(120,'a-run')+AMIR(200,'a-sway')+ILYAS(240,'a-sway')],
  ['Les trois frères prennent leurs lampes et regardent sous le lit, très doucement…',bedroom(1)+KIDS3(60,'a-sway')+G(190,168,1,'a-tw',P('M0 0L80-14V14Z','#fff3a0'))],
  ['Et ils découvrent… le chat ! Il joue avec une chaussette.',bedroom(1)+EM(200,178,1.2,'a-hop','🐱')+EM(240,178,.7,'a-sway','🧦')+KIDS3(40)],
- ['Tout le monde rit. Le petit monstre ronronne et s’endort avec Nassim.',bedroom(1)+EM(100,134,.9,'a-breath','🐱')+G(70,130,.55,'',E(0,-14,20,20,SK)+L('M-9-18Q-6-14-3-18M3-18Q6-14 9-18'))+Z(140,90,0,.8)+Z(160,70,1,1)]]},
+ ['Tout le monde rit. Le petit monstre ronronne et s’endort avec Nassim.',bedroom(1)+EM(100,134,.9,'a-breath','🐱')+G(70,130,.55,'',head3('nassim',0,-14,.95,'sleep'))+Z(140,90,0,.8)+Z(160,70,1,1)]]},
 {n:'Le jardin de Maman',c:'#a7e86a',v:[
  ['Maman donne à chaque garçon une petite graine. « On va faire pousser des légumes ! »',day()+MAMAN(110)+KIDS3(170)+EM(150,80,.5,'a-tw','🌱')],
  ['Ils creusent la terre, posent les graines et les recouvrent bien.',day()+[80,160,240].map(x=>P(`M${x-40} 192Q${x} 166 ${x+40} 192Z`,'#8c5a2e')).join('')+KIDS3(110,'a-poke')],
@@ -603,7 +639,7 @@ const HIS=[
  ['Ils peignent la fusée, ajoutent des fenêtres rondes et un grand bouton rouge.',room('#cfe6ff')+G(200,186,1,'',P('M-30 0V-100C-30-130 30-130 30-100V0Z','#fff')+P('M-30-20L-50 0H-30ZM30-20L50 0H30Z','#ff3b4e')+E(0,-80,12,12,'#a9e6ff')+E(0,-46,8,8,'#ff3b4e'))+KIDS3(50,'a-poke')],
  ['Trois, deux, un… décollage ! Les frères s’envolent dans l’espace.',sky+G(160,150,1,'a-float',P('M-30 0V-100C-30-130 30-130 30-100V0Z','#fff')+P('M-30-20L-50 0H-30ZM30-20L50 0H30Z','#ff3b4e')+E(0,-80,12,12,'#a9e6ff'))+G(160,166,1,'a-tw',P('M-20 0L0 30L20 0Z','#ffb01f'))],
  ['Ils atterrissent sur la lune. Elle est toute douce, et ils sautent très haut !',sky+E(160,250,190,90,'#e8e4c8')+G(270,50,1,'a-float',`<circle r="16" fill="#3a9bff"/>`)+KIDS3(90,'a-hop')],
- ['« À table ! » appelle Maman. Vite, la fusée rentre à la maison pour le dîner.',room('#cfe6ff')+MAMAN(250)+R(80,90,90,90,'#c9824a',4)+G(125,96,.8,'a-peek',E(-20,-14,14,14,SK)+E(10,-14,14,14,SK)+E(36,-10,12,12,SK))]]},
+ ['« À table ! » appelle Maman. Vite, la fusée rentre à la maison pour le dîner.',room('#cfe6ff')+MAMAN(250)+R(80,90,90,90,'#c9824a',4)+G(125,96,.8,'a-peek',head3('amir',-20,-14,.7)+head3('ilyas',10,-14,.7)+head3('nassim',36,-10,.6))]]},
 {n:'Le bonhomme de neige',c:'#b8ecff',v:[
  ['Ce matin, tout est blanc dehors. Il a neigé toute la nuit !',snow+house(240,'#ffd9a0','#ff5a4d')+KIDS3(70,'a-hop')],
  ['Ils roulent une grosse boule, puis une moyenne, puis une petite.',snow+E(160,176,30,20,'#fff')+E(160,146,22,18,'#fff')+KIDS3(50,'a-poke')+G(240,184,1,'a-run',E(0,-12,14,12,'#fff'))],
@@ -615,7 +651,7 @@ const HIS=[
  ['Un petit chat tout gris est caché derrière une poubelle. Il a l’air perdu.',day()+R(180,130,50,56,'#5a8a6e',6)+G(205,140,.8,'a-peek',`<text text-anchor="middle" font-size="40">🐱</text>`)+NASSIM(100,'a-sway')],
  ['Le chat porte un collier avec un nom : « Pompon ». Papa dit : « Cherchons sa maison. »',day()+PAPA(90)+EM(190,176,1.3,'a-hop','🐱')+R(178,152,24,6,'#ff3b4e',3)],
  ['Ils sonnent à toutes les portes. Ding dong ! « C’est votre chat ? » Non… non…',day()+house(90)+house(240,'#cfe6ff','#2f8bff')+KIDS3(130,'a-run')+G(200,60,1,'a-swing',bellS)],
- ['Enfin, une vieille dame ouvre. « Pompon ! » Elle est si contente qu’elle leur donne des biscuits.',day()+house(240,'#ffe3ef','#8a5cff')+G(240,172,.95,'a-hop',man('#8a5cff',bun))+EM(200,176,1,'a-hop','🐱')+KIDS3(60)+EM(150,90,.7,'a-float','🍪')]]},
+ ['Enfin, une vieille dame ouvre. « Pompon ! » Elle est si contente qu’elle leur donne des biscuits.',day()+house(240,'#ffe3ef','#8a5cff')+G(240,172,.95,'a-hop',man3('#8a5cff','mamie'))+EM(200,176,1,'a-hop','🐱')+KIDS3(60)+EM(150,90,.7,'a-float','🍪')]]},
 {n:'Le grand rangement',c:'#ffd6f0',v:[
  ['Oh là là ! Dans la chambre, il y a des jouets partout, même sur le lit.',bedroom(0)+['🧸','🚗','⚽','🧩','🎲'].map((e,i)=>EM(60+i*48,180-i%2*40,.8,'a-hop d'+i%3,e)).join('')],
  ['Maman dit : « On va ranger… en musique ! » Elle met une chanson rigolote.',bedroom(0)+MAMAN(230,'a-hop')+[0,1,2].map(i=>EM(120+i*40,60+i%2*14,.6,'a-float d'+i,'🎵')).join('')],
@@ -674,17 +710,17 @@ const HIS=[
  ['Les trois petits cochons dansent de joie. Une maison solide, c’est la meilleure !',day()+G(160,150,.8,'',brickH)+[90,230,270].map((x,i)=>EM(x,186,.9,'a-hop d'+i,'🐷')).join('')+EM(160,50,.8,'a-tw','🎉')]]},
 {n:'Le Petit Chaperon rouge',c:'#ff9b9b',v:[
  ['Il était une fois une petite fille qui portait toujours un capuchon rouge. On l’appelait le Petit Chaperon rouge.',day()+tree(50)+tree(270,1)+G(160,174,.8,'a-hop',girl('#ff3b4e',hood))],
- ['Sa maman lui dit : « Apporte cette galette à ta grand-mère. Et ne parle pas aux inconnus ! »',room('#ffe3ef')+G(110,170,.95,'a-sway',man('#8a5cff',long('#3b2416')))+G(210,174,.8,'',girl('#ff3b4e',hood))+EM(240,140,.6,'a-hop','🧺')],
+ ['Sa maman lui dit : « Apporte cette galette à ta grand-mère. Et ne parle pas aux inconnus ! »',room('#ffe3ef')+G(110,170,.95,'a-sway',man3('#8a5cff','long'))+G(210,174,.8,'',girl('#ff3b4e',hood))+EM(240,140,.6,'a-hop','🧺')],
  ['Dans la forêt, le loup lui demande : « Où vas-tu ? » Elle oublie le conseil et lui répond.',day('#4fae5a')+tree(30)+tree(290,1)+G(110,174,.8,'a-sway',girl('#ff3b4e',hood))+EM(210,184,1.6,'a-sway','🐺')],
  ['Le loup court chez la grand-mère et se cache dans son lit, avec son bonnet !',bedroom(0)+EM(120,140,1.4,'a-breath','🐺')+P('M96 112C96 92 144 92 144 112Z','#fff')],
- ['« Grand-mère, comme tu as de grandes dents ! » Le loup bondit… mais le bûcheron arrive et le chasse !',bedroom(0)+EM(130,150,1.4,'a-run','🐺')+G(260,170,1,'a-hop',man('#7d4a2a',hair('#8c4a1e')))+G(200,174,.8,'a-sway',girl('#ff3b4e',hood))],
- ['La grand-mère sort de l’armoire, saine et sauve. Le Petit Chaperon rouge promet d’écouter sa maman.',room('#ffe3ef')+G(200,170,.95,'a-sway',man('#8a5cff',bun))+G(120,174,.8,'a-hop',girl('#ff3b4e',hood))+EM(160,70,.8,'a-tw','💖')]]},
+ ['« Grand-mère, comme tu as de grandes dents ! » Le loup bondit… mais le bûcheron arrive et le chasse !',bedroom(0)+EM(130,150,1.4,'a-run','🐺')+G(260,170,1,'a-hop',man3('#7d4a2a','bucheron'))+G(200,174,.8,'a-sway',girl('#ff3b4e',hood))],
+ ['La grand-mère sort de l’armoire, saine et sauve. Le Petit Chaperon rouge promet d’écouter sa maman.',room('#ffe3ef')+G(200,170,.95,'a-sway',man3('#8a5cff','mamie'))+G(120,174,.8,'a-hop',girl('#ff3b4e',hood))+EM(160,70,.8,'a-tw','💖')]]},
 {n:'Boucle d’or et les trois ours',c:'#ffe14a',v:[
  ['Dans une maison de la forêt vivent trois ours : un grand, un moyen et un tout petit.',day('#4fae5a')+house(250,'#c9824a','#7d4a2a')+[[70,1.8],[130,1.3],[180,.9]].map(([x,s],i)=>EM(x,186,s,'a-sway d'+i,'🐻')).join('')],
  ['Pendant leur promenade, une petite fille aux cheveux dorés entre chez eux. C’est Boucle d’or.',room('#ffe8c0')+G(160,174,.8,'a-hop',girl('#27c93f',gold))],
  ['Elle goûte les trois bols de soupe. Trop chaud, trop froid… et celui du petit ours est parfait ! Elle mange tout.',kitchen+[[110,1.2],[160,1],[210,.7]].map(([x,s],i)=>EM(x,122,s,'a-hop d'+i,'🥣')).join('')+G(160,190,.8,'',girl('#27c93f',gold))],
- ['Fatiguée, elle s’endort dans le petit lit.',bedroom(0)+G(90,132,.55,'a-breath',E(0,-14,20,20,'#ffd2a8')+P('M-20-14C-26-40 26-40 20-14','#ffd21f'))+Z(140,90,0,.8)+Z(160,70,1,1)],
- ['Les ours rentrent. « Quelqu’un a mangé ma soupe ! » dit le petit ours. « Et quelqu’un dort dans mon lit ! »',bedroom(0)+[[210,1.6],[260,1.2],[290,.9]].map(([x,s],i)=>EM(x,186,s,'a-hop d'+i,'🐻')).join('')+G(90,132,.55,'',E(0,-14,20,20,'#ffd2a8')+P('M-20-14C-26-40 26-40 20-14','#ffd21f'))],
+ ['Fatiguée, elle s’endort dans le petit lit.',bedroom(0)+G(90,132,.55,'a-breath',head3('gold',0,-14,.95,'sleep'))+Z(140,90,0,.8)+Z(160,70,1,1)],
+ ['Les ours rentrent. « Quelqu’un a mangé ma soupe ! » dit le petit ours. « Et quelqu’un dort dans mon lit ! »',bedroom(0)+[[210,1.6],[260,1.2],[290,.9]].map(([x,s],i)=>EM(x,186,s,'a-hop d'+i,'🐻')).join('')+G(90,132,.55,'',head3('gold',0,-14,.95,'sleep'))],
  ['Boucle d’or se réveille et court jusque chez elle. Elle promet de ne plus entrer chez les autres sans demander.',day('#4fae5a')+tree(60)+G(180,174,.8,'a-run',girl('#27c93f',gold))+house(280,'#ffd9a0')]]},
 {n:'Le lièvre et la tortue',c:'#c2f08a',v:[
  ['Le lièvre se moque de la tortue : « Tu es si lente ! » La tortue répond : « Faisons la course. »',day()+EM(110,184,1.5,'a-hop','🐇')+EM(210,184,1.5,'a-sway','🐢')],
@@ -708,6 +744,7 @@ const HIS=[
  ['Il se regarde dans l’eau… Surprise ! Lui aussi est devenu un beau cygne blanc.',day()+P('M-6 140H326V206H-6Z','#5fb0ff')+EM(160,170,1.6,'a-float','🦢')+G(160,186,1.6,'',`<text text-anchor="middle" font-size="40" transform="scale(1 -1)" opacity=".4">🦢</text>`)+EM(220,80,.7,'a-tw','✨')],
  ['Les cygnes l’accueillent comme un frère. Il n’est plus jamais seul.',day()+P('M-6 140H326V206H-6Z','#5fb0ff')+[90,160,230].map((x,i)=>EM(x,172,1.3,'a-float d'+i,'🦢')).join('')+EM(160,70,.8,'a-tw','💖')]]}
 ];
+if(!document.getElementById('d3'))document.body.insertAdjacentHTML('afterbegin',defs3().replace('<svg','<svg id="d3"'));
 function histoires(){
  paint('#c9e8ff',`<div class="bar">${btn('home','Accueil','data-go="accueil"')}<h1 style="font-size:clamp(26px,6vw,48px)">Histoires</h1><span class="sp"></span>${sonBtn()}</div><h2 class="sec">Les histoires de la famille</h2><div class="gal cpg" style="flex:none">${HIS.slice(0,20).map((c,i)=>`<button data-go="histoire-${i+1}">${pic(c.v[0][1])}<span>${c.n}</span></button>`).join('')}</div><h2 class="sec">Les contes</h2><div class="gal cpg">${HIS.slice(20).map((c,i)=>`<button data-go="histoire-${i+21}">${pic(c.v[0][1])}<span>${c.n}</span></button>`).join('')}</div>`);
 }
