@@ -147,7 +147,7 @@ main{min-height:100%;display:flex;flex-direction:column}
 .lvl .on{background:#ffe14a}.who .av{width:min(150px,30vw)}.who .hh .av+.av{margin-left:-28px}.who .hh .av{width:min(110px,22vw)}.who button:last-child .av{width:min(84px,18vw)}.kid .av{width:44px}
 .who{grid-template-columns:repeat(auto-fit,minmax(min(220px,80vw),1fr))}
 /* comptines */
-.duo{display:grid;grid-template-columns:1fr 1fr 1fr}.duo .juke+.juke{background:#5fd6ff}.duo .juke+.juke+.juke{background:#ffd21f}
+.duo{display:grid;grid-template-columns:repeat(4,1fr)}.duo .juke+.juke+.juke+.juke{background:#27c93f!important}@media(max-width:620px){.duo{grid-template-columns:1fr 1fr!important}}.duo .juke+.juke{background:#5fd6ff}.duo .juke+.juke+.juke{background:#ffd21f}
 @media(max-width:620px){.duo .juke{gap:8px;padding:8px}.duo svg{width:30px;height:30px}.duo .juke{font-size:22px}}
 .cpg{grid-template-columns:repeat(auto-fill,minmax(min(230px,43vw),1fr))}.cpg button{padding:0 0 10px;display:flex;flex-direction:column;gap:8px}.cpg svg{border-bottom:4px solid var(--ink)}.cpg span{padding:0 8px}
 .cp{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:2px 16px 26px}
@@ -477,9 +477,10 @@ function beep(...n){if(S.mute)return;try{ctx();n.forEach((f,i)=>{const o=ac.crea
 /* ---------- outils ---------- */
 const app=document.getElementById('app'),$=(s,r=app)=>r.querySelector(s),$$=(s,r=app)=>[...r.querySelectorAll(s)];
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
+const go=h=>{if(h==='jeux'){location.href='jeux.html#zigo';return}if(location.hash==='#'+h)route();else location.hash=h};
 const total=()=>Object.keys(S.done).length, lvOk=(w,l)=>[0,1,2,3,4].every(i=>S.done[w+'-'+(l*5+i)]);
 const MON=W.flatMap((w,i)=>Array.from({length:w.x.length/5},(_,l)=>[i,l])),mid=(i,l)=>MON.findIndex(m=>m[0]===i&&m[1]===l),TOT=W.reduce((a,w)=>a+w.x.length,0);
+I.jeux='<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#fff" stroke="#1b1240" stroke-width="3" stroke-linejoin="round" d="M11 11h18a9 9 0 0 1 8 13l-2 5a4 4 0 0 1-7 0l-2-3H14l-2 3a4 4 0 0 1-7 0l-2-5a9 9 0 0 1 8-13z"/><path stroke="#1b1240" stroke-width="3" stroke-linecap="round" d="M12 15v6M9 18h6"/><circle cx="26" cy="16.500" r="2.200" fill="#ff5a4d"/><circle cx="30" cy="20" r="2.200" fill="#ff5a4d"/></svg>';
 const btn=(i,l,a)=>`<button class="rnd" aria-label="${l}" ${a}>${I[i]}</button>`;
 const starBox=()=>`<div class="stars" aria-label="${total()} étoiles sur ${TOT}">${I.star}<span>${total()}</span></div>`;
 const sonBtn=()=>btn(S.mute?'mute':'son',S.mute?'Remettre le son':'Couper le son','data-son');
@@ -826,7 +827,7 @@ function comptine(i,h){
 const LAND=['M0 40H12V20H30V32H46V10H62V26H80V14H100V100H0Z','M0 40Q25 10 50 34T100 24V100H0Z','M0 30Q10 4 20 30T40 30T60 30T80 30T100 30V100H0Z','M0 46Q50 0 100 46V100H0Z','M0 40L12 12L24 40L38 8L52 40L66 14L80 40L92 10L100 30V100H0Z','M0 34Q30 60 60 30T100 40V100H0Z'];
 const land=(i,f)=>`<svg class="land" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="${f}" d="${LAND[i]}"/></svg>`;
 function home(){
- paint('#fff',`<div class="bar"><h1>Zigomondo</h1><span class="sp"></span><button class="kid" data-go="qui" aria-label="Changer de joueur : ${who()}">${avs(S.who)}<span>${who()}</span></button>${starBox()}${btn('album','Mon album de monstres','data-go="album"')}${sonBtn()}</div><div class="duo"><button class="juke" data-go="comptines">${I.play}Comptines</button><button class="juke" data-go="histoires">${I.album}Histoires</button><button class="juke" data-go="musiques">${I.mus}Musiques</button></div><div class="lvl">${['GS','MS','PS'].map(l=>`<button data-lv="${l}" class="${l===tab()?'on':''}">${LVN[l]}<small>${{GS:'Amir',MS:'Ilyas',PS:'Nassim'}[l]}</small></button>`).join('')}</div><div class="map">`+
+ paint('#fff',`<div class="bar"><h1>Zigomondo</h1><span class="sp"></span><button class="kid" data-go="qui" aria-label="Changer de joueur : ${who()}">${avs(S.who)}<span>${who()}</span></button>${starBox()}${btn('album','Mon album de monstres','data-go="album"')}${sonBtn()}</div><div class="duo"><button class="juke" data-go="comptines">${I.play}Comptines</button><button class="juke" data-go="histoires">${I.album}Histoires</button><button class="juke" data-go="musiques">${I.mus}Musiques</button><button class="juke" data-go="jeux">${I.jeux}Jeux</button></div><div class="lvl">${['GS','MS','PS'].map(l=>`<button data-lv="${l}" class="${l===tab()?'on':''}">${LVN[l]}<small>${{GS:'Amir',MS:'Ilyas',PS:'Nassim'}[l]}</small></button>`).join('')}</div><div class="map">`+
  W.map((w,i)=>w.lv!==tab()?'':(()=>{const n=w.x.filter((_,j)=>S.done[i+'-'+j]).length;return `<button class="tile ${w.night?'night':''}" style="--c:${w.c}" data-go="monde-${i+1}">${land(i%6,w.d)}<span style="position:relative;width:100%;display:grid;justify-items:center"><h2>${w.n}</h2><small>${w.s}</small><span class="gauge" role="img" aria-label="${n} sur ${w.x.length}"><i style="width:${n/w.x.length*100}%"></i></span></span>${hero(w.k)}</button>`})()).join('')+
  `<button class="tile" style="--c:#fff36b" data-go="coloriages">${land(5,'#ffd21f')}<span style="position:relative"><h2>Coloriages</h2><small>${COL.length+PX.length} dessins</small></span>${hero('brocolion')}</button></div>`,'home');
  $$('.lvl button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.lv;save();beep(600);home();if(tv)setTimeout(()=>foc($('.lvl .on')),30)});
