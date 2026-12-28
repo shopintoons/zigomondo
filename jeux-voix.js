@@ -135,7 +135,20 @@ const VOIX = (() => {
     "Attrape le 7 !": [1100423, 11911, "Attrape le numéro sept !"],
     "Attrape le 8 !": [1112334, 12120, "Attrape le numéro huit !"],
     "Attrape le 9 !": [1124454, 11911, "Attrape le numéro neuf !"],
-    "Attrape le 10 !": [1136365, 12120, "Attrape le numéro dix !"]};
+    "Attrape le 10 !": [1136365, 12120, "Attrape le numéro dix !"],
+    "Choisis ton pilote !": [1148485, 9404, "Choisis ton pilote !"],
+    "Choisis ton circuit !": [1157889, 9613, "Choisis ton circuit !"],
+    "Dernier tour !": [1167502, 7105, "Dernier tour !"],
+    "Papa gagne !": [1174607, 6896, "Papa gagne !"],
+    "Maman gagne !": [1181503, 6896, "Maman gagne !"],
+    "Bravo Papa !": [1188399, 8568, "Bravo Papa !"],
+    "Bravo Maman !": [1196967, 8777, "Bravo Maman !"],
+    "Salut Papa !": [1205744, 7941, "Salut Papa !"],
+    "Salut Maman !": [1213685, 8568, "Salut Maman !"],
+    "Baguette turbo !": [1222253, 8777, "Baguette turbo !"],
+    "Attention, ça glisse !": [1231030, 13583, "Attention, ça glisse !"],
+    "Klaxon géant !": [1244613, 11911, "Klaxon géant !"],
+    "Bulle magique !": [1256524, 8777, "Bulle magique !"]};
   let buf = null, ac = null, n = 0, src = null; const dec = {};
   const load = fetch('jeux-voix.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(b => {
     const u = new Uint8Array(b, 0, 10); /* étiquette ID3 ajoutée devant le fichier : on la saute */

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les Zigo-Bolides</title>
+<meta name="claude:search" content="Jeu de course de karts en 3D, en français, pour enfants et parents. On choisit un pilote de la famille et un bolide rigolo (fusée, requin, carotte, canapé, soucoupe), puis un circuit : ville, supermarché ou marché de nuit. Trois tours, des bonus à lancer, une aide à la conduite pour les petits. Se joue au doigt, au clavier, à la manette ou à la télécommande.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1b2a5c;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#37a9e8;color:var(--ink);font:600 18px/1.2 'Baloo 2','Trebuchet MS',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
+h1,h2,p{margin:0;font-weight:800;line-height:1}
+[hidden]{display:none!important}svg{display:block}
+#vue{position:fixed;inset:0;width:100%;height:100%;display:block}
+.rnd{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.rnd svg{width:26px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.big{background:var(--sun);border-radius:99px;padding:12px 34px;font-size:26px;font-weight:800;box-shadow:0 6px 0 var(--ink)}
+.pl{background:#fff;border-radius:99px;padding:10px 26px;font-size:20px;min-height:46px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="vue" aria-label="Le jeu"></canvas>
+
+<style>
+.ecran{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:12px 14px 16px;pointer-events:none}
+.ecran button{pointer-events:auto}
+.haut{width:100%;display:flex;align-items:center;gap:10px}.haut>div{flex:1;text-align:center}
+.haut h1{font-size:clamp(28px,7vmin,60px);color:#fff;text-shadow:0 4px 0 var(--ink)}
+.vide{flex:1}
+#bolnom{background:#fff;border-radius:99px;padding:7px 22px;font-size:clamp(18px,3.6vmin,26px);margin-bottom:12px}
+.rang{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#pil{margin-bottom:14px}
+#pil button{background:var(--c);color:#fff;border-radius:18px;padding:9px 16px;min-height:46px;font-size:clamp(17px,3.4vmin,24px);font-weight:800;box-shadow:0 4px 0 var(--ink)}
+#pil [aria-pressed=true]{background:#fff;color:var(--ink);transform:translateY(-5px)}
+#cir{gap:14px;flex-wrap:nowrap;width:100%;max-width:960px}
+#cir button{flex:1;max-width:290px;border-radius:26px;background:var(--c);color:#fff;padding:12px 8px;font-size:clamp(17px,3.6vmin,26px);font-weight:800;line-height:1.05;box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px}
+#cir svg{width:80%;height:min(26vh,170px);transform:scaleX(-1)}
+#cir b{font-size:16px;background:#ffffff30;border-radius:99px;padding:3px 12px}
+#cir button:focus-visible{outline-color:#fff}
+@media(max-width:520px){#cir{gap:7px}#cir button{font-size:15px;padding:12px 3px}#cir b{font-size:13px}}
+#aide{margin:22px 0 0}#aide button{background:#ffffffb0;border-radius:99px;padding:10px 22px;font-size:19px;min-height:48px}#aide [aria-pressed=true]{background:#fff;box-shadow:0 0 0 4px var(--ink)}
+@media (max-height:430px){#bolnom{margin-bottom:6px;padding:3px 18px}#pil{margin-bottom:9px}.big{padding:7px 30px;font-size:22px}#aide{margin-top:12px}.ecran{padding:8px 12px}}
+</style>
+<section class="ecran" id="menu">
+  <div class="haut"><button class="rnd" id="sortir" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 10v10h12V10"/></svg></button><div><h1>Les Zigo-Bolides</h1></div><button class="rnd son" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="ondes" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button></div>
+  <div class="vide"></div>
+  <p id="bolnom"></p>
+  <div class="rang" id="pil"></div>
+  <button class="big" id="versCir">C’est moi !</button>
+</section>
+<section class="ecran" id="choix" hidden>
+  <div class="haut"><button class="rnd" id="retPil" aria-label="Changer de pilote"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg></button><div><h1>Choisis ton circuit</h1></div><span style="width:50px"></span></div>
+  <div class="vide"></div>
+  <div class="rang" id="cir"></div>
+  <div class="rang" id="aide"><button data-a="1">Aide pour les petits</button><button data-a="0">Course des grands</button></div>
+  <div class="vide"></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+#hud .g{position:absolute;left:12px;top:12px;display:flex;gap:10px;align-items:center}
+#tour,#fr{background:#fff;border-radius:99px;padding:8px 16px;font-size:19px;font-weight:800;white-space:nowrap}
+#fr{display:flex;align-items:center;gap:6px}#fr i{width:14px;height:16px;background:#f0303f;border-radius:45% 45% 60% 60%}
+#place{position:absolute;right:16px;top:4px;font-size:clamp(54px,14vmin,110px);font-weight:800;color:var(--sun);line-height:1;-webkit-text-stroke:3px var(--ink);text-shadow:0 5px 0 var(--ink)}
+#place small{font-size:.45em}
+#plan{position:absolute;right:14px;top:clamp(74px,18vmin,136px);width:clamp(84px,21vmin,150px);transform:scaleX(-1);overflow:visible}
+#msg{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(40px,13vmin,110px);font-weight:800;color:#fff;-webkit-text-stroke:3px var(--ink);text-shadow:0 6px 0 var(--ink);line-height:1}
+.pop{animation:pop .3s}@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.12)}}
+#bonus{position:absolute;left:50%;bottom:16px;margin-left:-52px;width:104px;height:104px;border-radius:32px;background:#ffffff70;border:5px solid #fff;display:grid;place-items:center}
+#bonus.plein{background:var(--sun);border-color:var(--ink);animation:bat .7s infinite alternate}@keyframes bat{to{transform:scale(1.1)}}
+#bonus svg{width:76px}
+.fl{position:absolute;bottom:18px;width:92px;height:92px;border-radius:50%;background:#ffffff80;display:none;place-items:center;pointer-events:none!important}.fl svg{width:46px;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.fl.on{background:#fff}#fg{left:18px}#fd{right:18px}.tact .fl{display:grid}
+#voile{position:fixed;inset:0;background:#1b2a5cb8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;padding:14px}
+#voile h2{font-size:clamp(32px,9vmin,64px)}#voile ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#voile li{background:var(--c);border-radius:16px;padding:7px 14px;font-size:20px;font-weight:800}#voile li.moi{box-shadow:0 0 0 4px var(--sun)}
+#voile button{color:var(--ink)}#voile .rang{gap:14px;margin-top:6px}#voile button:focus-visible{outline-color:#fff}
+</style>
+<section id="hud" hidden>
+  <div class="g"><button class="rnd" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><span id="tour"></span><span id="fr"><i></i><span id="nfr">0</span></span></div>
+  <div id="place"></div><svg id="plan" aria-hidden="true"></svg><div id="msg"></div>
+  <button id="bonus" aria-label="Utiliser le bonus" tabindex="-1"></button>
+  <div class="fl" id="fg"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></div><div class="fl" id="fd"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></div>
+</section>
+<section id="voile" hidden><h2 id="vt"></h2><ol id="vl"></ol><div class="rang" id="vb"></div></section>
+
+<script src="three.min.js"></script>
+<script src="jeux-voix.js"></script>
+<script src="jeux-bolides-monde.js"></script>
+<script src="jeux-bolides.js"></script>
+</body>
+</html>

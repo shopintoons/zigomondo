@@ -79,6 +79,7 @@ Z.add({ id: 'course', name: 'La grande course', age: 0, bg: '#1b2a5c',
   } });
 
 /* Les Super-Frères : une page à part, ouverte dans la même fenêtre */
+Z.add({ id: 'bolides', name: 'Les Zigo-Bolides', age: 0, bg: '#c2408f', page: 'jeux-bolides.html', icon: () => carSide('#ffd23f', 'amir') });
 Z.add({ id: 'heros', name: 'Les Super-Frères', age: 0, bg: '#35b6ee', page: 'jeux-heros.html', icon: () => heroBody('nassim') });
 
 /* 11. L'orchestre */
